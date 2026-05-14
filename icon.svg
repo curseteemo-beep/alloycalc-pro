@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Fondo negro -->
+  <rect width="512" height="512" fill="#070810"/>
+  <!-- Franja dorada superior -->
+  <rect x="0" y="0" width="512" height="6" fill="#c9a84c"/>
+  <!-- Franja dorada inferior -->
+  <rect x="0" y="506" width="512" height="6" fill="#c9a84c"/>
+  <!-- Borde dorado sutil -->
+  <rect x="2" y="2" width="508" height="508" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.25"/>
+  <!-- Letra A grande -->
+  <text
+    x="256" y="310"
+    text-anchor="middle"
+    font-family="Arial Black, Arial, sans-serif"
+    font-size="280"
+    font-weight="900"
+    fill="#c9a84c"
+    letter-spacing="-8">A</text>
+  <!-- Subtítulo -->
+  <text
+    x="256" y="420"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="58"
+    font-weight="300"
+    fill="#c9a84c"
+    opacity="0.55"
+    letter-spacing="18">CALC PRO</text>
+</svg>

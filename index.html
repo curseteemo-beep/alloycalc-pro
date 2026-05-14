@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlloyCalc Pro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9a84c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AlloyCalc Pro">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM — Black Lacquer & Warm Gold
+═══════════════════════════════════════════════════ */
+:root {
+  --ink:   #070810;
+  --deep:  #0b0d18;
+  --panel: #0e1120;
+  --card:  #131626;
+  --surf:  #181c2e;
+  --bdr:   #1e2438;
+  --bdr2:  #252c42;
+  --hi:    rgba(201,168,76,.07);
+  --gold:  #c9a84c;
+  --gl:    #e0be72;
+  --gd:    #8a6f2a;
+  --gs:    rgba(201,168,76,.15);
+  --cream: #e5dfd3;
+  --dim:   #2e3548;
+  --mut:   #5e6e84;
+  --err:   #d95050;
+  --ok:    #4aac78;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--ink);color:var(--cream);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+button{font-family:inherit}
+
+/* ── GOLD STRIP ── */
+.strip{height:2px;background:linear-gradient(90deg,transparent 0%,var(--gd) 15%,var(--gold) 50%,var(--gd) 85%,transparent 100%)}
+
+/* ── HEADER ── */
+.hdr{
+  background:var(--panel);border-bottom:1px solid var(--bdr);
+  padding:0 40px;display:flex;align-items:center;height:64px;gap:0;
+}
+.logo{display:flex;align-items:baseline;gap:0;line-height:1}
+.logo-name{font-size:20px;font-weight:200;letter-spacing:5px;color:var(--cream);text-transform:uppercase}
+.logo-bold{font-weight:700;color:var(--gold)}
+.logo-pro{
+  font-size:9px;letter-spacing:4px;color:var(--gold);opacity:.65;
+  text-transform:uppercase;margin-left:10px;align-self:flex-start;margin-top:3px;
+}
+.logo-sep{width:1px;height:28px;background:var(--bdr2);margin:0 24px}
+.logo-sub{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--mut)}
+
+/* ── TABS ── */
+.tabs{background:var(--panel);border-bottom:1px solid var(--bdr);display:flex;padding:0 40px}
+.tab{
+  padding:0 32px;height:48px;background:none;border:none;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  color:var(--mut);font-size:10px;font-weight:600;letter-spacing:3px;
+  text-transform:uppercase;cursor:pointer;transition:color .2s,border-color .2s;
+}
+.tab:hover{color:var(--cream)}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── WRAP ── */
+.wrap{max-width:1060px;margin:0 auto;padding:36px 24px}
+
+/* ── PANELS ── */
+.pnl{display:none}.pnl.on{display:block}
+
+/* ── TWO-COL GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:840px){
+  .g2{grid-template-columns:1fr}
+  .hdr{padding:0 20px}.tabs{padding:0 16px}
+  .tab{padding:0 18px;font-size:9px}
+  .logo-sep,.logo-sub{display:none}
+}
+
+/* ── CARD ── */
+.card{background:var(--panel);border:1px solid var(--bdr);padding:30px 28px}
+
+/* ── FIELD LABEL ── */
+.fl{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);opacity:.6;display:block;margin-bottom:11px}
+
+/* ── FIELD GROUP ── */
+.fg{margin-bottom:26px}
+.fg:last-child{margin-bottom:0}
+
+/* ── RULE ── */
+.rule{height:1px;background:var(--bdr);margin:22px 0}
+
+/* ── SELECT BUTTONS ── */
+.sg{display:flex;flex-wrap:wrap;gap:7px}
+.sb{
+  padding:8px 14px;background:none;border:1px solid var(--bdr2);
+  color:var(--mut);font-size:12px;font-weight:500;letter-spacing:.5px;
+  cursor:pointer;transition:border-color .15s,color .15s,background .15s;
+  white-space:nowrap;
+}
+.sb:hover{border-color:var(--gold);color:var(--cream)}
+.sb.on{border-color:var(--gold);background:var(--hi);color:var(--gl)}
+.sb.lg{padding:11px 20px;font-size:13px;letter-spacing:.5px}
+
+/* Variant color dot */
+.vd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* ── LARGE NUMBER INPUT ── */
+.wrow{display:flex;align-items:center;gap:10px}
+.win{
+  flex:1;background:var(--card);border:1px solid var(--bdr2);
+  padding:12px 16px;font-size:34px;font-weight:300;color:var(--cream);
+  text-align:right;transition:border-color .2s;letter-spacing:-.5px;
+}
+.win:focus{outline:none;border-color:var(--gold)}
+.wunit{font-size:12px;color:var(--mut);flex-shrink:0;letter-spacing:2px;text-transform:uppercase}
+
+/* ── PURITY QUICK BUTTONS + CUSTOM ── */
+.pq{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.pcust-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pcust{
+  width:90px;background:var(--card);border:1px solid var(--bdr2);
+  padding:8px 10px;font-size:18px;color:var(--cream);text-align:center;
+  transition:border-color .2s;
+}
+.pcust:focus{outline:none;border-color:var(--gold)}
+.punit{font-size:9px;color:var(--mut);letter-spacing:2px;text-transform:uppercase}
+
+/* ── OP TOGGLE (subir / bajar) ── */
+.otog{display:flex;gap:8px;margin-bottom:0}
+.ob{
+  flex:1;padding:13px;background:none;border:1px solid var(--bdr2);
+  color:var(--mut);font-size:10px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;text-align:center;transition:all .15s;
+}
+.ob:hover{border-color:var(--gold);color:var(--cream)}
+.ob.on{border-color:var(--gold);background:var(--hi);color:var(--gl)}
+.ob .oi{font-size:16px;display:block;margin-bottom:3px}
+.ob .os{font-size:9px;letter-spacing:1px;color:var(--mut);font-weight:400;display:block;margin-top:2px}
+
+/* Sub-tab within mode 2 */
+.stabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:26px}
+.stab{
+  padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;
+  margin-bottom:-1px;color:var(--mut);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .15s;
+}
+.stab:hover{color:var(--cream)}
+.stab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ═══════════════════════════════════════════════════
+   RESULT PANELS
+═══════════════════════════════════════════════════ */
+.res{background:var(--card);border:1px solid var(--bdr);border-top:2px solid var(--gold)}
+.res-ph{padding:60px 24px;text-align:center;color:var(--dim);font-size:9px;letter-spacing:4px;text-transform:uppercase}
+.res-hd{padding:14px 22px 12px;border-bottom:1px solid var(--bdr);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);opacity:.65}
+
+/* RECIPE TABLE (mode 1) */
+.rtbl{width:100%;border-collapse:collapse}
+.rtbl th{
+  padding:8px 16px;font-size:8px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--mut);font-weight:500;text-align:left;border-bottom:1px solid var(--bdr)
+}
+.rtbl th.r,.rtbl td.r{text-align:right}
+.rtbl td{padding:12px 16px;font-size:15px;border-bottom:1px solid var(--bdr)}
+.rtbl tbody tr:last-child td{border-bottom:none}
+.tn{display:flex;align-items:center;gap:9px;font-weight:500}
+.edot{width:8px;height:8px;border-radius:50%;flex-shrink:0;box-shadow:0 0 6px currentColor}
+.tsym{
+  font-family:'Courier New',monospace;font-size:11px;color:var(--mut);
+  background:var(--surf);padding:2px 6px;letter-spacing:.5px;
+}
+.tpct{color:var(--mut);font-size:13px}
+.tg{font-size:21px;font-weight:600;color:var(--gl);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.rtbl tfoot td{
+  padding:14px 16px;border-top:1px solid var(--gold)!important;
+  font-weight:700;background:var(--surf);
+}
+.rtbl tfoot .tg{color:var(--cream);font-size:22px}
+.rtbl tfoot .tpct{color:var(--cream);font-size:14px}
+
+/* PEARSON RESULT (mode 2 — nueva pieza) */
+.prow{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--bdr)}
+.prow:last-child{border-bottom:none}
+.p-lbl{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.p-val{display:flex;align-items:baseline;gap:5px}
+.p-num{font-size:26px;font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.p-u{font-size:11px;color:var(--gold);letter-spacing:1px}
+.prow-total{background:var(--surf)}
+.prow-total .p-lbl{color:var(--cream);font-weight:700;font-size:14px}
+.prow-total .p-num{color:var(--gl);font-size:28px}
+
+/* SIMPLE ENRICH RESULT (mode 2 — ajustar pieza) */
+.er{padding:28px 22px}
+.er-act{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
+.er-num{font-size:72px;font-weight:700;color:var(--gl);line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.er-of{font-size:20px;color:var(--cream);margin-top:8px;line-height:1.4}
+.er-note{font-size:11px;color:var(--mut);margin-top:4px;letter-spacing:.5px}
+.estats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;padding-top:20px;border-top:1px solid var(--bdr)}
+.estat{background:var(--panel);border:1px solid var(--bdr);padding:13px 16px}
+.el{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.ev{font-size:20px;font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums}
+.eu{font-size:10px;color:var(--mut);margin-left:3px;letter-spacing:1px}
+
+/* LIGA DETAIL BREAKDOWN */
+.lbk{margin:0 22px 18px;padding:16px;background:var(--surf);border-left:2px solid var(--gd)}
+.lbk-t{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);opacity:.65;margin-bottom:10px}
+.lbk-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13px}
+.lbk-row:last-child{border-bottom:none}
+.lbk-l{color:var(--mut);display:flex;align-items:center;gap:7px}
+.lbk-v{color:var(--cream);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ERROR */
+.errbox{padding:13px 16px;background:rgba(217,80,80,.1);border:1px solid rgba(217,80,80,.25);color:var(--err);font-size:13px;line-height:1.5;margin:14px 0}
+
+button:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div class="strip"></div>
+
+<header class="hdr">
+  <div class="logo">
+    <span class="logo-name">Alloy<span class="logo-bold">Calc</span></span>
+    <span class="logo-pro">Pro</span>
+  </div>
+  <div class="logo-sep"></div>
+  <span class="logo-sub">Calculadora Profesional de Aleaciones · Joyería</span>
+</header>
+
+<nav class="tabs">
+  <button type="button" class="tab on" id="t1" onclick="setTab(1)">Receta de Fundición</button>
+  <button type="button" class="tab"    id="t2" onclick="setTab(2)">Retacería</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- ══════════════════════════════════════════
+       PANEL 1 · RECETA DE FUNDICIÓN
+  ══════════════════════════════════════════ -->
+  <div class="pnl on" id="p1">
+    <div class="g2">
+
+      <!-- CONTROLES -->
+      <div class="card">
+        <div class="fg">
+          <span class="fl">Metal</span>
+          <div class="sg" id="p1-mt">
+            <button type="button" class="sb lg" data-v="oro"     onclick="p1Metal('oro')">Oro</button>
+            <button type="button" class="sb lg" data-v="plata"   onclick="p1Metal('plata')">Plata</button>
+            <button type="button" class="sb lg" data-v="platino" onclick="p1Metal('platino')">Platino</button>
+          </div>
+        </div>
+
+        <div class="fg" id="p1-vr" style="display:none">
+          <span class="fl">Tipo / Color</span>
+          <div class="sg" id="p1-vs"></div>
+        </div>
+
+        <div class="fg" id="p1-pr" style="display:none">
+          <span class="fl">Ley · Pureza</span>
+          <div class="sg" id="p1-ps"></div>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="fg">
+          <span class="fl">Peso Final Deseado</span>
+          <div class="wrow">
+            <input type="number" class="win" id="p1-w" placeholder="0" min="0.001" step="any" oninput="p1Calc()">
+            <span class="wunit">gramos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADO -->
+      <div class="res" id="p1-res">
+        <div class="res-ph">Selecciona metal · tipo · pureza · peso</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PANEL 2 · RETACERÍA
+  ══════════════════════════════════════════ -->
+  <div class="pnl" id="p2">
+    <div class="g2">
+
+      <!-- CONTROLES -->
+      <div class="card">
+
+        <!-- Sub-tabs -->
+        <div class="stabs">
+          <button type="button" class="stab on" id="st1" onclick="setStab(1)">Ajustar Pieza Existente</button>
+          <button type="button" class="stab"    id="st2" onclick="setStab(2)">Nueva Pieza con Retacería</button>
+        </div>
+
+        <!-- Metal (común a ambos sub-tabs) -->
+        <div class="fg">
+          <span class="fl">Metal</span>
+          <div class="sg" id="p2-mt">
+            <button type="button" class="sb lg" data-v="oro"     onclick="p2Metal('oro')">Oro</button>
+            <button type="button" class="sb lg" data-v="plata"   onclick="p2Metal('plata')">Plata</button>
+            <button type="button" class="sb lg" data-v="platino" onclick="p2Metal('platino')">Platino</button>
+          </div>
+        </div>
+
+        <!-- ── SUB-TAB 1: AJUSTAR ── -->
+        <div id="sb1">
+          <div class="fg">
+            <span class="fl">Operación</span>
+            <div class="otog">
+              <button type="button" class="ob" id="obS" onclick="p2Op('subir')">
+                <span class="oi">↑</span>Subir Ley<span class="os">añadir fino</span>
+              </button>
+              <button type="button" class="ob" id="obB" onclick="p2Op('bajar')">
+                <span class="oi">↓</span>Bajar Ley<span class="os">añadir liga</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rule"></div>
+
+          <div class="fg">
+            <span class="fl">Ley Actual de la Pieza</span>
+            <div class="pq" id="p2-aq"></div>
+            <div class="pcust-row">
+              <input type="number" class="pcust" id="p2-ac" placeholder="000" min="1" max="999" step="1"
+                oninput="p2Custom('a');p2Calc()">
+              <span class="punit">milésimas</span>
+            </div>
+          </div>
+
+          <div class="fg">
+            <span class="fl">Ley Destino</span>
+            <div class="pq" id="p2-dq"></div>
+            <div class="pcust-row">
+              <input type="number" class="pcust" id="p2-dc" placeholder="000" min="1" max="999" step="1"
+                oninput="p2Custom('d');p2Calc()">
+              <span class="punit">milésimas</span>
+            </div>
+          </div>
+
+          <div class="rule"></div>
+
+          <div class="fg">
+            <span class="fl">Peso Actual de la Pieza / Retacería</span>
+            <div class="wrow">
+              <input type="number" class="win" id="p2-w1" placeholder="0" min="0.001" step="any" oninput="p2Calc()">
+              <span class="wunit">gramos</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SUB-TAB 2: NUEVA PIEZA (PEARSON) ── -->
+        <div id="sb2" style="display:none">
+          <div class="fg">
+            <span class="fl">Peso Final que Necesitas Obtener</span>
+            <div class="wrow">
+              <input type="number" class="win" id="p2-tw" placeholder="0" min="0.001" step="any" oninput="p2PCal()">
+              <span class="wunit">gramos</span>
+            </div>
+          </div>
+
+          <div class="rule"></div>
+
+          <div class="fg">
+            <span class="fl">Ley de tu Retacería / Scrap</span>
+            <div class="pq" id="p2-sq"></div>
+            <div class="pcust-row">
+              <input type="number" class="pcust" id="p2-sc" placeholder="000" min="1" max="999" step="1"
+                oninput="p2PCustom('s');p2PCal()">
+              <span class="punit">milésimas</span>
+            </div>
+          </div>
+
+          <div class="fg">
+            <span class="fl">Ley Destino de la Pieza Nueva</span>
+            <div class="pq" id="p2-lq"></div>
+            <div class="pcust-row">
+              <input type="number" class="pcust" id="p2-lc" placeholder="000" min="1" max="999" step="1"
+                oninput="p2PCustom('l');p2PCal()">
+              <span class="punit">milésimas</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RESULTADO -->
+      <div class="res" id="p2-res">
+        <div class="res-ph">Configura los parámetros</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// ALLOY DATABASE — Composiciones profesionales estándar
+// ═══════════════════════════════════════════════════════════════
+const DB = {
+  oro:{
+    label:'Oro', fine:'Oro Fino 24K', fineNote:'999.9 m',
+    qM:[375,417,585,750,916,999], qL:['9 Kl','10 Kl','14 Kl','18 Kl','22 Kl','24 Kl'],
+    variants:[
+      { id:'amarillo', name:'Amarillo', clr:'#c9a84c', pur:[
+        { m:375, lbl:'9 Kl — 375 m',  comp:[{n:'Oro Fino',s:'Au',p:37.5,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:30.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:32.5,c:'#c87832'}] },
+        { m:417, lbl:'10 Kl — 417 m', comp:[{n:'Oro Fino',s:'Au',p:41.7,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:15.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:43.3,c:'#c87832'}] },
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:14.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:27.5,c:'#c87832'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:12.5,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:12.5,c:'#c87832'}] },
+        { m:916, lbl:'22 Kl — 916 m', comp:[{n:'Oro Fino',s:'Au',p:91.6,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p: 4.2,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p: 4.2,c:'#c87832'}] }
+      ]},
+      { id:'rosa', name:'Rosa', clr:'#d4855a', pur:[
+        { m:417, lbl:'10 Kl — 417 m', comp:[{n:'Oro Fino',s:'Au',p:41.7,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p: 5.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:53.3,c:'#c87832'}] },
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p: 9.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:32.5,c:'#c87832'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p: 5.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:20.0,c:'#c87832'}] }
+      ]},
+      { id:'rojo', name:'Rojo', clr:'#c05530', pur:[
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Cobre Electrolítico',s:'Cu',p:41.5,c:'#c87832'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Cobre Electrolítico',s:'Cu',p:25.0,c:'#c87832'}] }
+      ]},
+      { id:'bpd', name:'Blanco — Pd', clr:'#c0bdd4', pur:[
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Paladio',s:'Pd',p:20.0,c:'#c0bdd4'},{n:'Plata Fina',s:'Ag',p:15.5,c:'#9eb4c8'},{n:'Zinc',s:'Zn',p:6.0,c:'#6a8890'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Paladio',s:'Pd',p:15.0,c:'#c0bdd4'},{n:'Plata Fina',s:'Ag',p:10.0,c:'#9eb4c8'}] }
+      ]},
+      { id:'bni', name:'Blanco — Ni', clr:'#9098a8', pur:[
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Níquel',s:'Ni',p:17.0,c:'#9098a8'},{n:'Cobre Electrolítico',s:'Cu',p:15.0,c:'#c87832'},{n:'Zinc',s:'Zn',p:9.5,c:'#6a8890'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Níquel',s:'Ni',p:12.0,c:'#9098a8'},{n:'Cobre Electrolítico',s:'Cu',p:9.0,c:'#c87832'},{n:'Zinc',s:'Zn',p:4.0,c:'#6a8890'}] }
+      ]},
+      { id:'verde', name:'Verde', clr:'#6a9a6a', pur:[
+        { m:585, lbl:'14 Kl — 585 m', comp:[{n:'Oro Fino',s:'Au',p:58.5,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:35.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:6.5,c:'#c87832'}] },
+        { m:750, lbl:'18 Kl — 750 m', comp:[{n:'Oro Fino',s:'Au',p:75.0,c:'#c9a84c'},{n:'Plata Fina',s:'Ag',p:23.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:2.0,c:'#c87832'}] }
+      ]}
+    ]
+  },
+  plata:{
+    label:'Plata', fine:'Plata Fina', fineNote:'999 m',
+    qM:[800,925,950,999], qL:['800 M','Sterling 925','Británica 950','Fina 999'],
+    variants:[
+      { id:'est', name:'Estándar (Cu)', clr:'#9eb4c8', pur:[
+        { m:800, lbl:'800 M',             comp:[{n:'Plata Fina',s:'Ag',p:80.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p:20.0,c:'#c87832'}] },
+        { m:925, lbl:'Sterling — 925 M',  comp:[{n:'Plata Fina',s:'Ag',p:92.5,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p: 7.5,c:'#c87832'}] },
+        { m:950, lbl:'Británica — 950 M', comp:[{n:'Plata Fina',s:'Ag',p:95.0,c:'#9eb4c8'},{n:'Cobre Electrolítico',s:'Cu',p: 5.0,c:'#c87832'}] }
+      ]},
+      { id:'arg', name:'Argentium (Ge)', clr:'#b8d0e0', pur:[
+        { m:935, lbl:'Argentium — 935 M', comp:[{n:'Plata Fina',s:'Ag',p:93.5,c:'#9eb4c8'},{n:'Germanio',s:'Ge',p:1.2,c:'#88a088'},{n:'Cobre Electrolítico',s:'Cu',p:5.3,c:'#c87832'}] },
+        { m:960, lbl:'Argentium — 960 M', comp:[{n:'Plata Fina',s:'Ag',p:96.0,c:'#9eb4c8'},{n:'Germanio',s:'Ge',p:1.0,c:'#88a088'},{n:'Cobre Electrolítico',s:'Cu',p:3.0,c:'#c87832'}] }
+      ]}
+    ]
+  },
+  platino:{
+    label:'Platino', fine:'Platino Puro', fineNote:'999.5 m',
+    qM:[850,900,950,999], qL:['850 M','900 M','950 M','999 Puro'],
+    variants:[
+      { id:'ru', name:'Pt / Rutenio', clr:'#d0dce8', pur:[
+        { m:850, lbl:'850 Pt / 150 Ru', comp:[{n:'Platino',s:'Pt',p:85.0,c:'#d0dce8'},{n:'Rutenio',s:'Ru',p:15.0,c:'#6088a0'}] },
+        { m:900, lbl:'900 Pt / 100 Ru', comp:[{n:'Platino',s:'Pt',p:90.0,c:'#d0dce8'},{n:'Rutenio',s:'Ru',p:10.0,c:'#6088a0'}] },
+        { m:950, lbl:'950 Pt / 50 Ru',  comp:[{n:'Platino',s:'Pt',p:95.0,c:'#d0dce8'},{n:'Rutenio',s:'Ru',p: 5.0,c:'#6088a0'}] }
+      ]},
+      { id:'ir', name:'Pt / Iridio', clr:'#c0d0e0', pur:[
+        { m:850, lbl:'850 Pt / 150 Ir', comp:[{n:'Platino',s:'Pt',p:85.0,c:'#d0dce8'},{n:'Iridio',s:'Ir',p:15.0,c:'#5070a0'}] },
+        { m:900, lbl:'900 Pt / 100 Ir', comp:[{n:'Platino',s:'Pt',p:90.0,c:'#d0dce8'},{n:'Iridio',s:'Ir',p:10.0,c:'#5070a0'}] },
+        { m:950, lbl:'950 Pt / 50 Ir',  comp:[{n:'Platino',s:'Pt',p:95.0,c:'#d0dce8'},{n:'Iridio',s:'Ir',p: 5.0,c:'#5070a0'}] }
+      ]},
+      { id:'co', name:'Pt / Cobalto', clr:'#b8c8e0', pur:[
+        { m:950, lbl:'950 Pt / 50 Co', comp:[{n:'Platino',s:'Pt',p:95.0,c:'#d0dce8'},{n:'Cobalto',s:'Co',p:5.0,c:'#6070b0'}] }
+      ]}
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const S1 = {metal:null, vid:null, m:null};
+const S2 = {metal:null, op:null, aM:null, dM:null, sM:null, lM:null, stab:1};
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function setTab(n){
+  document.getElementById('p1').className = 'pnl' + (n===1?' on':'');
+  document.getElementById('p2').className = 'pnl' + (n===2?' on':'');
+  document.getElementById('t1').className = 'tab' + (n===1?' on':'');
+  document.getElementById('t2').className = 'tab' + (n===2?' on':'');
+}
+function setStab(n){
+  S2.stab = n;
+  document.getElementById('sb1').style.display = n===1 ? '' : 'none';
+  document.getElementById('sb2').style.display = n===2 ? '' : 'none';
+  document.getElementById('st1').className = 'stab' + (n===1?' on':'');
+  document.getElementById('st2').className = 'stab' + (n===2?' on':'');
+  p2ResEmpty();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function gOn(el, val){el.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)))}
+function gOnM(el, val){el.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===val))}
+function p1Empty(m){const r=document.getElementById('p1-res');r.innerHTML=`<div class="res-ph">${m}</div>`}
+function p2ResEmpty(){document.getElementById('p2-res').innerHTML='<div class="res-ph">Configura los parámetros</div>'}
+
+// ═══════════════════════════════════════════════════════════════
+// PANEL 1 — RECETA DE FUNDICIÓN
+// ═══════════════════════════════════════════════════════════════
+function p1Metal(metal){
+  S1.metal=metal; S1.vid=null; S1.m=null;
+  gOn(document.getElementById('p1-mt'), metal);
+  const vc=document.getElementById('p1-vs'); vc.innerHTML='';
+  DB[metal].variants.forEach(v=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='sb'; b.dataset.v=v.id;
+    b.innerHTML=`<span class="vd" style="background:${v.clr}"></span>${v.name}`;
+    b.onclick=()=>p1Var(v.id); vc.appendChild(b);
+  });
+  document.getElementById('p1-vr').style.display='';
+  document.getElementById('p1-pr').style.display='none';
+  document.getElementById('p1-w').value='';
+  p1Empty('Selecciona tipo / color');
+}
+function p1Var(vid){
+  S1.vid=vid; S1.m=null;
+  gOn(document.getElementById('p1-vs'), vid);
+  const pc=document.getElementById('p1-ps'); pc.innerHTML='';
+  const v=DB[S1.metal].variants.find(x=>x.id===vid);
+  v.pur.forEach(p=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='sb'; b.dataset.m=p.m; b.textContent=p.lbl;
+    b.onclick=()=>{S1.m=p.m; gOnM(pc,p.m); p1Calc()};
+    pc.appendChild(b);
+  });
+  document.getElementById('p1-pr').style.display='';
+  p1Empty('Selecciona pureza y peso');
+}
+function p1Calc(){
+  if(!S1.metal||!S1.vid||!S1.m) return;
+  const w=parseFloat(document.getElementById('p1-w').value);
+  if(!w||w<=0){p1Empty('Ingresa el peso deseado');return}
+  const v=DB[S1.metal].variants.find(x=>x.id===S1.vid);
+  const pur=v.pur.find(p=>p.m===S1.m);
+  const tot=pur.comp.reduce((s,c)=>s+c.p,0);
+  const rows=pur.comp.map(c=>`
+    <tr>
+      <td><div class="tn"><div class="edot" style="background:${c.c};color:${c.c}"></div>${c.n}</div></td>
+      <td><span class="tsym">${c.s}</span></td>
+      <td class="r"><span class="tpct">${c.p.toFixed(1)}%</span></td>
+      <td class="r"><span class="tg">${(w*c.p/100).toFixed(3)}</span> <span style="font-size:11px;color:var(--mut)">g</span></td>
+    </tr>`).join('');
+  document.getElementById('p1-res').innerHTML=`
+    <div class="res-hd">${DB[S1.metal].label} ${v.name} · ${pur.lbl} · ${w.toFixed(3)} g</div>
+    <table class="rtbl">
+      <thead><tr>
+        <th>Componente</th><th>Símbolo</th><th class="r">%</th><th class="r">Al crisol</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr>
+        <td colspan="2"><strong>Total</strong></td>
+        <td class="r"><span class="tpct"><strong>${tot.toFixed(1)}%</strong></span></td>
+        <td class="r"><span class="tg"><strong>${w.toFixed(3)}</strong></span> <span style="font-size:11px;color:var(--mut)">g</span></td>
+      </tr></tfoot>
+    </table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PANEL 2 — RETACERÍA  (metal selector shared)
+// ═══════════════════════════════════════════════════════════════
+function p2Metal(metal){
+  S2.metal=metal; S2.aM=null; S2.dM=null; S2.sM=null; S2.lM=null;
+  gOn(document.getElementById('p2-mt'), metal);
+  const d=DB[metal];
+  buildQuick('p2-aq', d.qM, d.qL, 'a');
+  buildQuick('p2-dq', d.qM, d.qL, 'd');
+  buildQuick('p2-sq', d.qM, d.qL, 's');
+  buildQuick('p2-lq', d.qM, d.qL, 'l');
+  ['p2-ac','p2-dc','p2-sc','p2-lc'].forEach(id=>document.getElementById(id).value='');
+  p2ResEmpty();
+}
+function buildQuick(contId, purities, labels, key){
+  const c=document.getElementById(contId); c.innerHTML='';
+  purities.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='sb'; b.dataset.m=m; b.textContent=labels[i];
+    b.onclick=()=>{
+      const custId = key==='a'?'p2-ac':key==='d'?'p2-dc':key==='s'?'p2-sc':'p2-lc';
+      S2[key==='a'?'aM':key==='d'?'dM':key==='s'?'sM':'lM']=m;
+      document.getElementById(custId).value=m;
+      gOnM(c,m);
+      if(S2.stab===1) p2Calc(); else p2PCal();
+    }; c.appendChild(b);
+  });
+}
+function p2Custom(key){
+  const id = key==='a'?'p2-ac':'p2-dc';
+  const qid= key==='a'?'p2-aq':'p2-dq';
+  const v=parseInt(document.getElementById(id).value);
+  const val=(v>=1&&v<=999)?v:null;
+  S2[key==='a'?'aM':'dM']=val;
+  gOnM(document.getElementById(qid),val);
+}
+function p2PCustom(key){
+  const id = key==='s'?'p2-sc':'p2-lc';
+  const qid= key==='s'?'p2-sq':'p2-lq';
+  const v=parseInt(document.getElementById(id).value);
+  const val=(v>=1&&v<=999)?v:null;
+  S2[key==='s'?'sM':'lM']=val;
+  gOnM(document.getElementById(qid),val);
+}
+function p2Op(op){
+  S2.op=op;
+  document.getElementById('obS').classList.toggle('on',op==='subir');
+  document.getElementById('obB').classList.toggle('on',op==='bajar');
+  p2Calc();
+}
+
+// ── SUB-TAB 1: AJUSTAR PIEZA EXISTENTE ──
+function p2Calc(){
+  const res=document.getElementById('p2-res');
+  const {metal,op,aM,dM}=S2;
+  const w=parseFloat(document.getElementById('p2-w1').value);
+  if(!metal||!op||!aM||!dM||!w||w<=0){p2ResEmpty();return}
+  const d=DB[metal];
+  if(op==='subir'&&dM<=aM){p2Err(`Para SUBIR la ley: el destino (${dM} m) debe ser mayor que la ley actual (${aM} m).`);return}
+  if(op==='bajar'&&dM>=aM){p2Err(`Para BAJAR la ley: el destino (${dM} m) debe ser menor que la ley actual (${aM} m).`);return}
+  let añadir,total;
+  if(op==='subir'){
+    añadir=(w*(dM-aM))/(1000-dM); total=w+añadir;
+    const verif=Math.round(((w*aM)+(añadir*1000))/total);
+    res.innerHTML=`
+      <div class="res-hd">${d.label} · Subir ${aM} m → ${dM} m · Base: ${w.toFixed(3)} g</div>
+      <div class="er">
+        <div class="er-act">Añadir al crisol</div>
+        <div class="er-num">${añadir.toFixed(3)}</div>
+        <div class="er-of"><strong>${d.fine}</strong></div>
+        <div class="er-note">${d.fineNote}</div>
+        <div class="estats">
+          <div class="estat"><div class="el">Peso Total Resultante</div><div class="ev">${total.toFixed(3)}<span class="eu">g</span></div></div>
+          <div class="estat"><div class="el">Ley Verificada</div><div class="ev">${verif}<span class="eu">m</span></div></div>
+        </div>
+      </div>`;
+  } else {
+    añadir=(w*(aM-dM))/dM; total=w+añadir;
+    const verif=Math.round((w*aM)/total);
+    const lbk=ligaBreak(metal,añadir);
+    res.innerHTML=`
+      <div class="res-hd">${d.label} · Bajar ${aM} m → ${dM} m · Base: ${w.toFixed(3)} g</div>
+      <div class="er">
+        <div class="er-act">Añadir al crisol</div>
+        <div class="er-num">${añadir.toFixed(3)}</div>
+        <div class="er-of"><strong>gramos de Liga</strong></div>
+        <div class="er-note">compatible con la colada · desglose orientativo abajo</div>
+      </div>
+      ${lbk}
+      <div class="er" style="padding-top:0">
+        <div class="estats">
+          <div class="estat"><div class="el">Peso Total Resultante</div><div class="ev">${total.toFixed(3)}<span class="eu">g</span></div></div>
+          <div class="estat"><div class="el">Ley Verificada</div><div class="ev">${verif}<span class="eu">m</span></div></div>
+        </div>
+      </div>`;
+  }
+}
+
+// ── SUB-TAB 2: NUEVA PIEZA CON RETACERÍA (Pearson Square) ──
+function p2PCal(){
+  const res=document.getElementById('p2-res');
+  const {metal,sM,lM}=S2;
+  const tw=parseFloat(document.getElementById('p2-tw').value);
+  if(!metal||!sM||!lM||!tw||tw<=0){p2ResEmpty();return}
+  const d=DB[metal];
+  if(sM===lM){p2Err('La ley del scrap y la ley destino son iguales. No se necesita ajuste.');return}
+
+  if(lM>sM){
+    // SUBIR: mezclar retacería (sM) con fino (1000) → lM
+    // W_scrap = tw * (1000 - lM) / (1000 - sM)
+    const wScrap=tw*(1000-lM)/(1000-sM);
+    const wFine=tw-wScrap;
+    const verif=Math.round((wScrap*sM+wFine*1000)/tw);
+    res.innerHTML=`
+      <div class="res-hd">${d.label} · Mezcla Pearson · Scrap ${sM} m → ${lM} m · ${tw.toFixed(3)} g</div>
+      <div class="prow">
+        <div class="p-lbl"><div class="edot" style="background:var(--mut);color:var(--mut)"></div>Retacería / Scrap (${sM} m)</div>
+        <div class="p-val"><span class="p-num">${wScrap.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>
+      <div class="prow">
+        <div class="p-lbl"><div class="edot" style="background:var(--gl);color:var(--gl)"></div>${d.fine}</div>
+        <div class="p-val"><span class="p-num">${wFine.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>
+      <div class="prow prow-total">
+        <div class="p-lbl">Total al crisol · Ley verificada: ${verif} m</div>
+        <div class="p-val"><span class="p-num">${tw.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>`;
+  } else {
+    // BAJAR: mezclar retacería (sM) con liga (0) → lM
+    // W_scrap = tw * lM / sM
+    const wScrap=tw*lM/sM;
+    const wLiga=tw-wScrap;
+    const verif=Math.round((wScrap*sM)/tw);
+    const lbk=ligaBreak(metal,wLiga);
+    res.innerHTML=`
+      <div class="res-hd">${d.label} · Mezcla Pearson · Scrap ${sM} m → ${lM} m · ${tw.toFixed(3)} g</div>
+      <div class="prow">
+        <div class="p-lbl"><div class="edot" style="background:var(--mut);color:var(--mut)"></div>Retacería / Scrap (${sM} m)</div>
+        <div class="p-val"><span class="p-num">${wScrap.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>
+      <div class="prow">
+        <div class="p-lbl"><div class="edot" style="background:var(--err);color:var(--err)"></div>Liga (0 m)</div>
+        <div class="p-val"><span class="p-num">${wLiga.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>
+      <div class="prow prow-total">
+        <div class="p-lbl">Total al crisol · Ley verificada: ${verif} m</div>
+        <div class="p-val"><span class="p-num">${tw.toFixed(3)}</span><span class="p-u">g</span></div>
+      </div>
+      ${lbk}`;
+  }
+}
+
+// ── LIGA BREAKDOWN ──
+function ligaBreak(metal,g){
+  if(metal==='plata'){
+    return `<div class="lbk">
+      <div class="lbk-t">Composición de la Liga</div>
+      <div class="lbk-row"><div class="lbk-l"><div class="edot" style="background:#c87832;color:#c87832"></div>Cobre Puro</div><div class="lbk-v">${g.toFixed(3)} g</div></div>
+    </div>`;
+  }
+  if(metal==='platino'){
+    return `<div class="lbk"><div class="lbk-t">Use la liga correspondiente al grado de Pt destino (Ru, Ir o Co)</div></div>`;
+  }
+  // Oro: liga amarilla orientativa Ag 31.2% + Cu 68.8%
+  return `<div class="lbk">
+    <div class="lbk-t">Desglose orientativo — Liga Oro Amarillo (adapte al color de la colada)</div>
+    <div class="lbk-row"><div class="lbk-l"><div class="edot" style="background:#9eb4c8;color:#9eb4c8"></div>Plata Fina</div><div class="lbk-v">${(g*0.312).toFixed(3)} g</div></div>
+    <div class="lbk-row"><div class="lbk-l"><div class="edot" style="background:#c87832;color:#c87832"></div>Cobre Electrolítico</div><div class="lbk-v">${(g*0.688).toFixed(3)} g</div></div>
+    <div class="lbk-row" style="border-top:1px solid var(--bdr2);margin-top:4px;padding-top:8px">
+      <div class="lbk-l" style="color:var(--cream);font-weight:600">Total Liga</div>
+      <div class="lbk-v">${g.toFixed(3)} g</div>
+    </div>
+  </div>`;
+}
+
+function p2Err(msg){document.getElementById('p2-res').innerHTML=`<div class="er"><div class="errbox">${msg}</div></div>`}
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+</body>
+</html>

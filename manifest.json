@@ -1,0 +1,19 @@
+{
+  "name": "AlloyCalc Pro",
+  "short_name": "AlloyCalc",
+  "description": "Calculadora Profesional de Aleaciones — Joyería",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#070810",
+  "theme_color": "#c9a84c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
