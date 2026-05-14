@@ -85,6 +85,76 @@ button{font-family:inherit}
   .logo-sep,.logo-sub{display:none}
 }
 
+/* ── MÓVIL (teléfonos) ── */
+@media(max-width:560px){
+  /* Header compacto */
+  .hdr{padding:0 14px;height:50px}
+  .logo-name{font-size:16px;letter-spacing:3px}
+  .logo-pro{font-size:8px}
+
+  /* Tabs más pequeños */
+  .tabs{padding:0 8px}
+  .tab{padding:0 12px;height:42px;font-size:8px;letter-spacing:2px}
+
+  /* Sub-tabs de retacería — texto corto en móvil */
+  .stab{padding:8px 10px;font-size:8px;letter-spacing:1px}
+
+  /* Contenedor */
+  .wrap{padding:16px 10px}
+  .card{padding:18px 14px}
+  .fg{margin-bottom:18px}
+  .rule{margin:16px 0}
+
+  /* Botones de selección más grandes (touch) */
+  .sb{padding:10px 13px;font-size:12px}
+  .sb.lg{padding:13px 18px;font-size:14px}
+
+  /* Input de peso más compacto */
+  .win{font-size:28px;padding:10px 12px}
+
+  /* Input de pureza custom */
+  .pcust{width:80px;font-size:16px;padding:7px 8px}
+
+  /* Operación subir/bajar */
+  .ob{padding:11px 8px;font-size:9px}
+  .ob .oi{font-size:14px}
+
+  /* Tabla de receta: ocultar columna símbolo en móvil */
+  .rtbl th:nth-child(2),.rtbl td:nth-child(2){display:none}
+  .tg{font-size:17px}
+  .tpct{font-size:12px}
+  .rtbl td{padding:10px 10px;font-size:13px}
+  .rtbl th{padding:6px 10px}
+  .rtbl tfoot .tg{font-size:19px}
+
+  /* Resultado modo 2 — número grande */
+  .er{padding:20px 16px}
+  .er-num{font-size:54px;letter-spacing:-2px}
+  .er-of{font-size:16px}
+  .estats{grid-template-columns:1fr 1fr}
+  .estat{padding:11px 12px}
+  .ev{font-size:18px}
+
+  /* Filas Pearson */
+  .prow{padding:14px 14px}
+  .p-lbl{font-size:12px}
+  .p-num{font-size:22px}
+  .prow-total .p-num{font-size:24px}
+
+  /* Liga breakdown */
+  .lbk{margin:0 14px 14px;padding:12px}
+  .lbk-row{font-size:12px}
+  .lbk-v{font-size:13px}
+
+  /* Stats 2 columnas siempre */
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:11px 12px}
+  .sv{font-size:19px}
+
+  /* Error box */
+  .errbox{font-size:12px;padding:11px 14px}
+}
+
 /* ── CARD ── */
 .card{background:var(--panel);border:1px solid var(--bdr);padding:30px 28px}
 
